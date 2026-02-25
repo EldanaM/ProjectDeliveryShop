@@ -12,9 +12,9 @@ class OrderViewSet(viewsets.ModelViewSet):
     serializer_class = OrderSerializer
 
     @action(detail=True, methods=['post'], url_path='set-status')
-    def set_status(self,requst,pk=None):
+    def set_status(self,request,pk=None):  
         order=self.get_object()
-        new_status = requst.data.get('status')
+        new_status = request.data.get('status')
 
         if new_status not in dict (Order.STATUS_CHOICES).keys():
             return Response({'error':'Invalid status'}, status=status.HTTP_400_BAD_REQUEST)
@@ -24,9 +24,18 @@ class OrderViewSet(viewsets.ModelViewSet):
         order.save()
 
         if old_status != new_status:
+            if new_status == 'cancelled':
+                message_text = f'Здравствуйте, {order.customer_name}!\nК сожалению, ваш заказ "{order.product_name}" был отменен.'
+            elif new_status == 'delivered':
+                message_text = f'Здравствуйте, {order.customer_name}!\nВаш заказ "{order.product_name}" доставлен! Спасибо за покупку!'
+            elif new_status == 'shipped':
+                message_text = f'Здравствуйте, {order.customer_name}!\nВаш заказ "{order.product_name}" отправлен и скоро прибудет к вам.'
+            else:
+                message_text = f'Здравствуйте, {order.customer_name}!\nСтатус вашего заказа "{order.product_name}" изменен на: {order.get_status_display()}'
+            
             send_mail(
-                subject=f'Update order status: {order.product_name}',
-                message=f'Hello, dear {order.customer_name}!\nYour order change status to: {order.get_status_display()}',
+                subject=f'Обновление статуса заказа: {order.product_name}',
+                message=message_text,
                 from_email='shop@example.com',
                 recipient_list=[order.customer_email],
                 fail_silently=False

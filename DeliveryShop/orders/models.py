@@ -6,6 +6,7 @@ class Order(models.Model):
         ('processing', 'В обработке'),
         ('shipped', 'Отправлен'),
         ('delivered', 'Доставлен'),
+        ('cancelled', 'Отменен'),  
     ]
 
     customer_name = models.CharField(max_length=200)
